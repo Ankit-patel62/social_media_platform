@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pulseboard — mini social platform</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg:#0F1E1B;
+    --surface:#16302A;
+    --surface-2:#1D3B33;
+    --surface-3:#24443B;
+    --border:#2C4F45;
+    --text:#EDEAE1;
+    --text-dim:#9DB8AC;
+    --text-faint:#6C8880;
+    --coral:#E85C4A;
+    --coral-dim:#4A2620;
+    --amber:#E8B34D;
+    --amber-dim:#4A3A1B;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  ::selection{background:var(--coral-dim);}
+  .wrap{
+    max-width:980px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+  .top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:28px;
+    border-bottom:1px solid var(--border);
+    padding-bottom:20px;
+  }
+  .brand{
+    font-family:'Fraunces',serif;
+    font-size:26px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  .brand span{color:var(--coral);}
+  .tagline{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-faint);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    margin-top:4px;
+  }
+  .layout{
+    display:grid;
+    grid-template-columns:230px 1fr;
+    gap:28px;
+    align-items:start;
+  }
+  @media (max-width:720px){
+    .layout{grid-template-columns:1fr;}
+  }
+
+  /* ---- sidebar ---- */
+  .sidebar{
+    position:sticky;
+    top:20px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .switcher-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--text-faint);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    margin-bottom:8px;
+  }
+  .user-pick{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 10px;
+    border-radius:10px;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+  .user-pick:hover{background:var(--surface);}
+  .user-pick.active{
+    background:var(--surface-2);
+    border-color:var(--border);
+  }
+  .avatar{
+    width:32px;height:32px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:13px;
+    flex-shrink:0;
+  }
+  .avatar.lg{width:52px;height:52px;font-size:19px;}
+  .user-pick .name{font-size:13.5px;font-weight:500;}
+  .user-pick .handle{font-size:11.5px;color:var(--text-faint);font-family:'IBM Plex Mono',monospace;}
+
+  .profile-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:18px;
+  }
+  .profile-card .name{font-family:'Fraunces',serif;font-size:18px;font-weight:600;}
+  .profile-card .handle{font-size:12px;color:var(--text-faint);font-family:'IBM Plex Mono',monospace;margin-top:2px;}
+  .profile-card .bio{font-size:13px;color:var(--text-dim);margin-top:10px;line-height:1.5;}
+  .stat-row{display:flex;gap:18px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+  .stat{font-size:13px;}
+  .stat b{display:block;font-size:16px;font-weight:600;}
+  .stat span{color:var(--text-faint);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;}
+
+  /* ---- feed ---- */
+  .composer{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:22px;
+  }
+  .composer-top{display:flex;gap:10px;}
+  textarea{
+    flex:1;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    padding:10px 12px;
+    resize:none;
+    min-height:52px;
+  }
+  textarea::placeholder{color:var(--text-faint);}
+  textarea:focus{outline:none;border-color:var(--coral);}
+  .composer-bottom{display:flex;justify-content:flex-end;margin-top:10px;}
+  button{
+    font-family:'Inter',sans-serif;
+    cursor:pointer;
+    border:none;
+  }
+  .btn-primary{
+    background:var(--coral);
+    color:#2A0F09;
+    font-weight:600;
+    font-size:13px;
+    padding:8px 18px;
+    border-radius:20px;
+  }
+  .btn-primary:hover{opacity:0.9;}
+  .btn-primary:disabled{opacity:0.35;cursor:not-allowed;}
+
+  .post{
+    display:flex;
+    gap:14px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    margin-bottom:16px;
+    overflow:hidden;
+  }
+  .pulse-bar{
+    width:5px;
+    flex-shrink:0;
+    background:var(--surface-2);
+    position:relative;
+  }
+  .pulse-fill{
+    position:absolute;
+    bottom:0;left:0;right:0;
+    background:var(--coral);
+    transition:height 0.3s ease;
+  }
+  .post-body{padding:16px 16px 14px 0;flex:1;min-width:0;}
+  .post-head{display:flex;align-items:center;gap:10px;}
+  .post-head .name{font-weight:500;font-size:14px;}
+  .post-head .handle{color:var(--text-faint);font-size:12px;font-family:'IBM Plex Mono',monospace;}
+  .post-head .dot{color:var(--text-faint);font-size:11px;}
+  .post-head .time{color:var(--text-faint);font-size:11.5px;font-family:'IBM Plex Mono',monospace;}
+  .follow-btn{
+    margin-left:auto;
+    font-size:11.5px;
+    padding:5px 12px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--text-dim);
+    font-weight:500;
+  }
+  .follow-btn.following{color:var(--amber);border-color:var(--amber-dim);background:var(--amber-dim);}
+  .follow-btn:hover{border-color:var(--text-faint);}
+
+  .post-text{font-size:14.5px;line-height:1.55;margin:10px 0 12px;color:var(--text);white-space:pre-wrap;}
+  .post-actions{display:flex;gap:18px;align-items:center;}
+  .action{
+    display:flex;align-items:center;gap:6px;
+    background:none;color:var(--text-faint);
+    font-size:12.5px;font-family:'IBM Plex Mono',monospace;
+    padding:4px 2px;
+  }
+  .action:hover{color:var(--text-dim);}
+  .action.liked{color:var(--coral);}
+  .action svg{width:15px;height:15px;}
+
+  .comments{margin-top:12px;border-top:1px solid var(--border);padding-top:10px;}
+  .comment{display:flex;gap:8px;margin-bottom:8px;}
+  .comment .txt{font-size:13px;background:var(--surface-2);border-radius:10px;padding:7px 11px;flex:1;}
+  .comment .txt b{font-weight:600;margin-right:5px;}
+  .comment-form{display:flex;gap:8px;margin-top:8px;}
+  .comment-form input{
+    flex:1;background:var(--surface-2);border:1px solid var(--border);
+    border-radius:16px;color:var(--text);font-size:12.5px;
+    padding:7px 12px;font-family:'Inter',sans-serif;
+  }
+  .comment-form input:focus{outline:none;border-color:var(--coral);}
+  .comment-form button{
+    background:var(--surface-3);color:var(--text-dim);
+    font-size:11.5px;padding:0 14px;border-radius:16px;font-weight:500;
+  }
+
+  .section-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;color:var(--text-faint);
+    text-transform:uppercase;letter-spacing:0.08em;
+    margin:0 0 12px;
+  }
+  .suggest{
+    display:flex;align-items:center;gap:10px;
+    padding:8px 0;
+  }
+  .suggest .meta{flex:1;min-width:0;}
+  .suggest .name{font-size:13px;font-weight:500;}
+  .suggest .bio{font-size:11.5px;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  .empty{color:var(--text-faint);font-size:13px;text-align:center;padding:30px 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="brand">pulse<span>board</span></div>
+      <div class="tagline">CodeAlpha · Task 2 · mini social platform</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="sidebar">
+      <div>
+        <div class="switcher-label">Viewing as</div>
+        <div id="userSwitcher"></div>
+      </div>
+      <div class="profile-card" id="profileCard"></div>
+      <div>
+        <div class="section-label">Suggested follows</div>
+        <div id="suggestList"></div>
+      </div>
+    </div>
+
+    <div class="feed">
+      <div class="composer">
+        <div class="composer-top">
+          <div class="avatar" id="composerAvatar"></div>
+          <textarea id="postInput" placeholder="Share something with the board..."></textarea>
+        </div>
+        <div class="composer-bottom">
+          <button class="btn-primary" id="postBtn">Post</button>
+        </div>
+      </div>
+      <div id="feedList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS = ['#E85C4A','#E8B34D','#5DCAA5','#7F77DD','#D4537E','#378ADD'];
+function colorFor(id){
+  let h=0; for(const c of id) h=(h*31+c.charCodeAt(0))>>>0;
+  return COLORS[h % COLORS.length];
+}
+function initials(name){
+  return name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+}
+function timeAgo(ts){
+  const s = Math.floor((Date.now()-ts)/1000);
+  if(s<60) return 'just now';
+  const m = Math.floor(s/60); if(m<60) return m+'m';
+  const h = Math.floor(m/60); if(h<24) return h+'h';
+  const d = Math.floor(h/24); return d+'d';
+}
+
+let state = {
+  currentUser: 'u1',
+  users: [
+    {id:'u1', name:'Aisha Khan', handle:'@aisha.codes', bio:'Full-stack intern. Learning in public, one commit at a time.', following:['u2','u3']},
+    {id:'u2', name:'Rohan Verma', handle:'@rohanv', bio:'Backend tinkerer — Django, Postgres, coffee.', following:['u1']},
+    {id:'u3', name:'Maria Santos', handle:'@msantos', bio:'Frontend + design systems. React by day.', following:['u1','u4']},
+    {id:'u4', name:'Daniel Osei', handle:'@d_osei', bio:'CodeAlpha mentor. Reviewing PRs and giving feedback.', following:[]},
+    {id:'u5', name:'Priya Nair', handle:'@priyan', bio:'Building my first mini social app for the internship task!', following:['u1']}
+  ],
+  posts: [
+    {id:'p1', author:'u4', text:'Reminder: Task 2 (Social Media Platform) needs user profiles, posts + comments, and a follow system. Ship something small and working first.', ts: Date.now()-1000*60*60*6, likes:['u1','u3','u5'], comments:[
+      {id:'c1', author:'u3', text:'On it — building the follow system now.', ts: Date.now()-1000*60*60*5}
+    ]},
+    {id:'p2', author:'u3', text:'Got the like button working with real-time counts. Small win, feels great.', ts: Date.now()-1000*60*60*3, likes:['u1','u4'], comments:[]},
+    {id:'p3', author:'u2', text:'Backend tip: model followers as a many-to-many join table, not a JSON array, once you move this to Django/Express + a real DB.', ts: Date.now()-1000*60*60*20, likes:['u1'], comments:[
+      {id:'c2', author:'u5', text:'Good call, saves a lot of pain later.', ts: Date.now()-1000*60*60*19}
+    ]},
+    {id:'p5', author:'u1', text:'Day 1 of CodeAlpha Full Stack internship. Setting up the project structure for the social platform task now.', ts: Date.now()-1000*60*60*30, likes:['u2','u5'], comments:[]}
+  ]
+};
+
+function getUser(id){ return state.users.find(u=>u.id===id); }
+function currentUser(){ return getUser(state.currentUser); }
+function isFollowing(followerId, targetId){
+  return getUser(followerId).following.includes(targetId);
+}
+function toggleFollow(targetId){
+  const u = currentUser();
+  const idx = u.following.indexOf(targetId);
+  if(idx>-1) u.following.splice(idx,1); else u.following.push(targetId);
+  render();
+}
+function toggleLike(postId){
+  const post = state.posts.find(p=>p.id===postId);
+  const uid = state.currentUser;
+  const idx = post.likes.indexOf(uid);
+  if(idx>-1) post.likes.splice(idx,1); else post.likes.push(uid);
+  render();
+}
+function addComment(postId, text){
+  if(!text.trim()) return;
+  const post = state.posts.find(p=>p.id===postId);
+  post.comments.push({id:'c'+Math.random().toString(36).slice(2,8), author: state.currentUser, text: text.trim(), ts: Date.now()});
+  render();
+}
+function addPost(text){
+  if(!text.trim()) return;
+  state.posts.unshift({id:'p'+Math.random().toString(36).slice(2,8), author: state.currentUser, text: text.trim(), ts: Date.now(), likes:[], comments:[]});
+  render();
+}
+
+function avatarEl(user, size){
+  const cls = size==='lg' ? 'avatar lg' : 'avatar';
+  return `<div class="${cls}" style="background:${colorFor(user.id)}22;color:${colorFor(user.id)}">${initials(user.name)}</div>`;
+}
+
+function renderSwitcher(){
+  const el = document.getElementById('userSwitcher');
+  el.innerHTML = state.users.map(u=>`
+    <div class="user-pick ${u.id===state.currentUser?'active':''}" onclick="switchUser('${u.id}')">
+      ${avatarEl(u)}
+      <div>
+        <div class="name">${u.name}</div>
+        <div class="handle">${u.handle}</div>
+      </div>
+    </div>
+  `).join('');
+}
+function switchUser(id){ state.currentUser = id; render(); }
+
+function followerCount(uid){
+  return state.users.filter(u=>u.following.includes(uid)).length;
+}
+
+function renderProfileCard(){
+  const u = currentUser();
+  document.getElementById('profileCard').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;">
+      ${avatarEl(u,'lg')}
+      <div>
+        <div class="name">${u.name}</div>
+        <div class="handle">${u.handle}</div>
+      </div>
+    </div>
+    <div class="bio">${u.bio}</div>
+    <div class="stat-row">
+      <div class="stat"><b>${state.posts.filter(p=>p.author===u.id).length}</b><span>posts</span></div>
+      <div class="stat"><b>${u.following.length}</b><span>following</span></div>
+      <div class="stat"><b>${followerCount(u.id)}</b><span>followers</span></div>
+    </div>
+  `;
+}
+
+function renderSuggestions(){
+  const u = currentUser();
+  const suggestions = state.users.filter(x=>x.id!==u.id && !u.following.includes(x.id)).slice(0,3);
+  const el = document.getElementById('suggestList');
+  if(suggestions.length===0){ el.innerHTML = `<div class="empty" style="padding:8px 0;text-align:left;">You're following everyone.</div>`; return; }
+  el.innerHTML = suggestions.map(s=>`
+    <div class="suggest">
+      ${avatarEl(s)}
+      <div class="meta">
+        <div class="name">${s.name}</div>
+        <div class="bio">${s.bio}</div>
+      </div>
+      <button class="follow-btn" onclick="toggleFollow('${s.id}')">Follow</button>
+    </div>
+  `).join('');
+}
+
+function renderComposer(){
+  document.getElementById('composerAvatar').outerHTML = avatarEl(currentUser()).replace('class="avatar"','class="avatar" id="composerAvatar"');
+}
+
+function renderFeed(){
+  const el = document.getElementById('feedList');
+  const sorted = [...state.posts].sort((a,b)=>b.ts-a.ts);
+  if(sorted.length===0){ el.innerHTML = `<div class="empty">No posts yet. Be the first to share something.</div>`; return; }
+  el.innerHTML = sorted.map(p=>{
+    const author = getUser(p.author);
+    const liked = p.likes.includes(state.currentUser);
+    const engagement = p.likes.length + p.comments.length;
+    const pulseHeight = Math.min(100, 20 + engagement*15);
+    const followBtn = author.id===state.currentUser ? '' :
+      `<button class="follow-btn ${isFollowing(state.currentUser, author.id)?'following':''}" onclick="toggleFollow('${author.id}')">${isFollowing(state.currentUser, author.id)?'Following':'Follow'}</button>`;
+    return `
+    <div class="post">
+      <div class="pulse-bar"><div class="pulse-fill" style="height:${pulseHeight}%;background:${colorFor(author.id)}"></div></div>
+      <div class="post-body">
+        <div class="post-head">
+          ${avatarEl(author)}
+          <span class="name">${author.name}</span>
+          <span class="handle">${author.handle}</span>
+          <span class="dot">·</span>
+          <span class="time">${timeAgo(p.ts)}</span>
+          ${followBtn}
+        </div>
+        <div class="post-text">${escapeHtml(p.text)}</div>
+        <div class="post-actions">
+          <button class="action ${liked?'liked':''}" onclick="toggleLike('${p.id}')">
+            <svg viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+            ${p.likes.length}
+          </button>
+          <button class="action" onclick="focusComment('${p.id}')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-4-1l-4.5 1 1-4.5a8.38 8.38 0 0 1-1-4A8.5 8.5 0 0 1 12.5 3a8.38 8.38 0 0 1 8.5 8.5z"/></svg>
+            ${p.comments.length}
+          </button>
+        </div>
+        <div class="comments">
+          ${p.comments.map(c=>`
+            <div class="comment">
+              <div class="txt"><b>${getUser(c.author).name}</b>${escapeHtml(c.text)}</div>
+            </div>
+          `).join('')}
+          <div class="comment-form">
+            <input type="text" id="comment-${p.id}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter'){addComment('${p.id}', this.value); this.value='';}" />
+            <button onclick="const i=document.getElementById('comment-${p.id}'); addComment('${p.id}', i.value); i.value='';">Reply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  }).join('');
+}
+function focusComment(postId){
+  document.getElementById('comment-'+postId).focus();
+}
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.innerText = str;
+  return d.innerHTML;
+}
+
+function render(){
+  renderSwitcher();
+  renderProfileCard();
+  renderSuggestions();
+  renderComposer();
+  renderFeed();
+}
+
+document.getElementById('postBtn').addEventListener('click', ()=>{
+  const input = document.getElementById('postInput');
+  addPost(input.value);
+  input.value='';
+});
+
+render();
+</script>
+</body>
+</html>
